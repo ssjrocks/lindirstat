@@ -87,7 +87,7 @@ std::vector<GraphView::Part> GraphView::parts(Node *folder) const {
 void GraphView::ensure() {
     const qreal scale = devicePixelRatioF();
     const QSize pixels(int(std::lround(width() * scale)), int(std::lround(height() * scale)));
-    if (!dirty && image.size() == pixels)
+    if (!dirty && image.size() == pixels && image.devicePixelRatio() == scale)
         return;
     dirty = false;
     shownRoot = session->zoom();
@@ -364,7 +364,7 @@ bool GraphView::event(QEvent *e) {
         QToolTip::showText(h->globalPos(), t, this, QRect(h->pos() - QPoint(2, 2), QSize(4, 4)));
         return true;
     }
-    if (e->type() == QEvent::PaletteChange || e->type() == QEvent::DevicePixelRatioChange)
+    if (e->type() == QEvent::PaletteChange) // (a change of scale shows in the size in pixels, see ensure)
         invalidate();
     return QWidget::event(e);
 }
