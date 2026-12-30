@@ -1,0 +1,38 @@
+<RCC>
+  <qresource prefix="/">
+    <file>icons/add.svg</file>
+    <file>icons/copies.svg</file>
+    <file>icons/copy.svg</file>
+    <file>icons/disk.svg</file>
+    <file>icons/erase.svg</file>
+    <file>icons/files.svg</file>
+    <file>icons/flame.svg</file>
+    <file>icons/folder-open.svg</file>
+    <file>icons/free.svg</file>
+    <file>icons/info.svg</file>
+    <file>icons/lindirstat.svg</file>
+    <file>icons/link.svg</file>
+    <file>icons/network.svg</file>
+    <file>icons/open.svg</file>
+    <file>icons/pause.svg</file>
+    <file>icons/phone.svg</file>
+    <file>icons/places.svg</file>
+    <file>icons/refresh.svg</file>
+    <file>icons/remove.svg</file>
+    <file>icons/resume.svg</file>
+    <file>icons/save.svg</file>
+    <file>icons/scan.svg</file>
+    <file>icons/search.svg</file>
+    <file>icons/settings.svg</file>
+    <file>icons/shield.svg</file>
+    <file>icons/stop.svg</file>
+    <file>icons/sunburst.svg</file>
+    <file>icons/terminal.svg</file>
+    <file>icons/trash.svg</file>
+    <file>icons/treemap.svg</file>
+    <file>icons/unknown.svg</file>
+    <file>icons/up.svg</file>
+    <file>icons/zoom-in.svg</file>
+    <file>icons/zoom-out.svg</file>
+  </qresource>
+</RCC>

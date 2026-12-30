@@ -1,0 +1,8 @@
+build*/
+dist/
+release/
+ref/
+*.user
+linuxdeploy/
+__pycache__/
+*.log

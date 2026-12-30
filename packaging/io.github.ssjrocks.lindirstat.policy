@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>LinDirStat</vendor>
+  <vendor_url>https://github.com/ssjrocks/lindirstat</vendor_url>
+  <icon_name>lindirstat</icon_name>
+  <action id="io.github.ssjrocks.lindirstat.scan">
+    <description>Read all folders</description>
+    <message>LinDirStat wants to read the folders you have no access to</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/lindirstat</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--scan-helper</annotate>
+  </action>
+  <action id="io.github.ssjrocks.lindirstat.erase">
+    <description>Delete files as administrator</description>
+    <message>LinDirStat wants to delete the files you chose for good, as administrator</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/lindirstat</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--erase-helper</annotate>
+  </action>
+</policyconfig>

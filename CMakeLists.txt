@@ -1,0 +1,55 @@
+cmake_minimum_required(VERSION 3.22)
+project(lindirstat VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo)
+endif()
+add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
+option(ASAN "Build with the address and undefined behaviour sanitizers" OFF)
+if(ASAN)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Network DBus)
+find_package(Threads REQUIRED)
+
+add_library(core STATIC
+  src/core/tree.cpp src/core/filter.cpp src/core/volumes.cpp src/core/scanner.cpp src/core/format.cpp
+  src/core/dupes.cpp src/core/perms.cpp src/core/watch.cpp src/core/watch.h src/core/fsops.cpp src/core/report.cpp
+  src/core/helper.cpp src/cli.cpp)
+target_include_directories(core PUBLIC src)
+target_link_libraries(core PUBLIC Qt6::Core Threads::Threads)
+
+file(GLOB UI_FILES CONFIGURE_DEPENDS src/ui/*.cpp src/ui/*.h)
+add_library(ui STATIC ${UI_FILES})
+target_compile_definitions(ui PUBLIC LINDIRSTAT_VERSION="${PROJECT_VERSION}")
+target_link_libraries(ui PUBLIC core Qt6::Widgets Qt6::Network Qt6::DBus)
+
+add_executable(lindirstat src/main.cpp res/app.qrc)
+target_link_libraries(lindirstat PRIVATE ui)
+
+enable_testing()
+find_package(Qt6 QUIET COMPONENTS Test)
+if(Qt6Test_FOUND)
+  add_executable(coretest tests/coretest.cpp)
+  target_link_libraries(coretest PRIVATE core Qt6::Test)
+  target_compile_definitions(coretest PRIVATE HELPER_PROGRAM="$<TARGET_FILE:lindirstat>")
+  add_dependencies(coretest lindirstat)
+  add_test(NAME core COMMAND coretest)
+  add_executable(uitest tests/uitest.cpp res/app.qrc)
+  target_link_libraries(uitest PRIVATE ui Qt6::Test)
+  add_test(NAME ui COMMAND uitest)
+endif()
+
+include(GNUInstallDirs)
+install(TARGETS lindirstat RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES packaging/lindirstat.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES res/icons/lindirstat.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES res/lindirstat-256.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps RENAME lindirstat.png)
+install(FILES packaging/io.github.ssjrocks.lindirstat.policy DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)

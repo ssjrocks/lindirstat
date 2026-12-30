@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=LinDirStat
+GenericName=Disk usage viewer
+Comment=See what takes the room on your disks, and clear it
+Exec=lindirstat %F
+Icon=lindirstat
+Terminal=false
+Categories=System;Filesystem;
+Keywords=disk;usage;space;size;treemap;duplicates;clean;storage;
+MimeType=inode/directory;
+StartupNotify=true
+StartupWMClass=lindirstat
