@@ -15,9 +15,9 @@ jobs:
       - name: Packages
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq cmake ninja-build qt6-base-dev qt6-svg-dev libqt6svg6-dev qt6-wayland qt6-tools-dev-tools fakeroot dpkg-dev file libfuse2t64 fonts-dejavu-core
+          sudo apt-get install -yq cmake ninja-build qt6-base-dev qt6-svg-dev libqt6svg6-dev qt6-wayland qt6-tools-dev-tools libxxhash-dev fakeroot dpkg-dev file libfuse2t64 fonts-dejavu-core
       - name: Build
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build -- -k 0
       - name: Test
         run: tools/test.sh || { tail -n 60 build/test-*.log; exit 1; }
       - name: Package

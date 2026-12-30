@@ -66,12 +66,12 @@ next to it.
 
 ## Build
 
-Needs CMake, a C++20 compiler and Qt 6.4 or newer.
+Needs CMake, a C++20 compiler, Qt 6.4 or newer and the xxHash headers.
 
 ```sh
-sudo apt install cmake ninja-build g++ qt6-base-dev qt6-svg-plugins   # Ubuntu 24.04: libqt6svg6 instead of qt6-svg-plugins
+sudo apt install cmake ninja-build g++ qt6-base-dev qt6-svg-plugins libxxhash-dev   # Ubuntu 24.04: libqt6svg6 instead of qt6-svg-plugins
 cmake -S . -B build -G Ninja && cmake --build build
-tools/test.sh                                                         # tests; no window opens
+tools/test.sh                                                                       # tests; no window opens
 ```
 
 ## Licence
