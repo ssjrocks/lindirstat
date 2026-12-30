@@ -107,9 +107,8 @@ private slots:
         closer.start(150);
         qputenv("XDG_DATA_HOME", QFile::encodeName(dir.path() + "/data")); // the trash the tests use
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(dir.path() + "/config"));
-        qputenv("LINDIRSTAT_SETTINGS", QFile::encodeName(dir.path() + "/settings.ini"));
         qputenv("LINDIRSTAT_NO_UPDATE_CHECK", "1");
-        QVERIFY(Settings::fileName().startsWith(dir.path()));
+        QVERIFY(Settings::fileName().startsWith(QCoreApplication::applicationDirPath()) && Settings::get().store().fileName() == Settings::fileName());
         Settings::get().askErase = Settings::get().askTrash = Settings::get().askCleanup = false;
     }
     void init() {
@@ -690,8 +689,13 @@ int main(int argc, char **argv) {
     qputenv("QTEST_FUNCTION_TIMEOUT", qEnvironmentVariableIsSet("BIG") ? "280000" : "40000");
     qputenv("QT_QPA_PLATFORM", "offscreen"); // never on the desktop
     QApplication app(argc, argv);
+    // Before anything reads the settings: the tests switch questions off, which must never reach the user's own file.
+    const QString settings = QCoreApplication::applicationDirPath() + QString("/test-settings-%1.ini").arg(QCoreApplication::applicationPid());
+    qputenv("LINDIRSTAT_SETTINGS", QFile::encodeName(settings));
     theme::apply(app);
     UiTest t;
-    return QTest::qExec(&t, argc, argv);
+    const int failed = QTest::qExec(&t, argc, argv);
+    QFile::remove(settings);
+    return failed;
 }
 #include "uitest.moc"

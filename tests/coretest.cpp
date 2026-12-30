@@ -12,10 +12,12 @@
 #include <QDir>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QScopeGuard>
 #include <QtTest>
 #include <fcntl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 
 static const std::atomic<bool> go = false;
@@ -507,6 +509,43 @@ private slots:
         t.markUnfinished();
         QCOMPARE(t.root()->dir->pending, 0u);
         QVERIFY(t.find(base + "/a")->has(Unfinished));
+    }
+
+    // Needs a file system with shared blocks (btrfs, XFS): REFLINK_DIR=/a/folder/on/it
+    void sharing() {
+        const QByteArray place = qgetenv("REFLINK_DIR");
+        if (place.isEmpty())
+            QSKIP("REFLINK_DIR isn't set");
+        QVERIFY(fsops::canShareBlocks(place));
+        const QByteArray keep = std::exchange(base, place);
+        const auto back = qScopeGuard([&] { base = keep; });
+        QByteArray data(8 << 20, 0);
+        for (qsizetype i = 0; i < data.size(); ++i)
+            data[i] = char(i * 2654435761u >> 13);
+        QByteArray other = data;
+        other[5000000] = char(other[5000000] + 1);
+        write("one", data), write("two", data), write("three", other);
+        ::sync();
+        struct statvfs a, b;
+        QVERIFY(!::statvfs(place.constData(), &a));
+        const fsops::Result r = fsops::shareBlocks({base + "/one", base + "/two"}, go, quiet);
+        QVERIFY2(r.ok(), qPrintable(r.problems.join('\n')));
+        QCOMPARE(r.done, 1);
+        QCOMPARE(r.bytes, int64_t(data.size()));
+        // A file that differs in one byte must stay as it is.
+        fsops::shareBlocks({base + "/one", base + "/three"}, go, quiet);
+        ::sync();
+        for (int i = 0; i < 100 && (::statvfs(place.constData(), &b), int64_t(b.f_bfree - a.f_bfree) * int64_t(b.f_bsize) < data.size() * 9 / 10); ++i)
+            ::sync(), QTest::qWait(100);
+        QVERIFY2(int64_t(b.f_bfree - a.f_bfree) * int64_t(b.f_bsize) >= data.size() * 9 / 10, "the file system has no more room than before");
+        for (const auto &[n, want] : {std::pair{"/one", &data}, {"/two", &data}, {"/three", &other}}) {
+            QFile f(QFile::decodeName(base + n));
+            QVERIFY(f.open(QIODevice::ReadOnly) && f.readAll() == *want);
+        }
+        // Still two files: a change in one doesn't show in the other.
+        write("two", "changed");
+        QFile f(QFile::decodeName(base + "/one"));
+        QVERIFY(f.open(QIODevice::ReadOnly) && f.readAll() == data);
     }
 
     void trash() {
